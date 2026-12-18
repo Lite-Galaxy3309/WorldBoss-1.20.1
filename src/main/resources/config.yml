@@ -1,0 +1,295 @@
+# ============================================================
+#  WorldBoss 1.0.0  ·  Paper 1.20.1
+#
+#  第一版 Boss（全部用原版生物 + 自定义技能）：
+#    wither   凋零      · 只能离地飞行五格（可以打地面战）
+#    ravager  劫掠兽    · 冲锋 / 践踏 / 咆哮
+#    warden   循声守卫  · 音波 / 黑暗 / 重击
+#
+#  说明：
+#   · HP 使用“有效血量”，内部按 1024 比例压缩到原版生物血量上限，
+#     排行榜与 BossBar 显示的都是有效血量。
+#   · 所有数值都可热重载：/wb reload
+#  · config-version 2：旧配置会自动把钻石/铁套装升级为下界合金。
+# ============================================================
+
+config-version: 2
+
+event:
+  enabled: true
+  # 每天判定时间（服务器时区，建议 Asia/Shanghai）
+  daily-time: "20:30"
+  chance: 0.6
+  min-online: 3
+  # 只在主世界刷新
+  world: world
+
+  spawn:
+    # 距世界出生点距离
+    min-distance: 300
+    max-distance: 800
+    # 出生点附近黑名单半径
+    blacklist-radius: 200
+    attempts: 10
+
+  # 准备期（宣布后多久开战）
+  prep-minutes: 10
+  # 战斗超时
+  fight-timeout-minutes: 30
+  # 开战后多久锁门（补位截止）
+  late-join-minutes: 5
+  max-players: 5
+
+  radius:
+    enter: 48
+    leave: 80
+    leave-timeout-seconds: 600
+
+  blindness:
+    # 进入选择区失明，确认选人后立即解除
+    entry: true
+    # 击杀后的结算失明 tick（100 = 5 秒）
+    settle-ticks: 100
+
+  reentry:
+    # 首次之外还能再进几次；每再进一次消耗一次
+    max: 1
+
+  # 30 秒未确认自动退出
+  selection-timeout-seconds: 30
+
+  # 所有在场玩家选完后，再等几秒开战（给迟到的人进入选人）
+  ready-seconds: 5
+
+  # 全员死亡后保留事件的时间，允许 1 次再进；超时仍未回来就取消
+  empty-grace-seconds: 60
+
+  # Boss 对玩家伤害总倍率（1.0 = 原始数值）
+  boss-damage-multiplier: 0.8
+
+  ai:
+    # 离中心超过这个距离拉回
+    leash-radius: 100
+    stuck-seconds: 5
+
+  # 地面光柱标记
+  marker: true
+
+tiers:
+  I:
+    chars-min: 1
+    chars-max: 2
+    base-hp: 6000
+    base-damage: 10
+    base-minions: 1
+    target-seconds: 300
+    reward-mult: 1.0
+    hp-per-char: 0.22
+    damage-per-char: 0.08
+  II:
+    chars-min: 2
+    chars-max: 3
+    base-hp: 15000
+    base-damage: 16
+    base-minions: 3
+    target-seconds: 420
+    reward-mult: 1.5
+    hp-per-char: 0.22
+    damage-per-char: 0.08
+  III:
+    chars-min: 3
+    chars-max: 3
+    base-hp: 30000
+    base-damage: 22
+    base-minions: 5
+    target-seconds: 600
+    reward-mult: 2.0
+    hp-per-char: 0.22
+    damage-per-char: 0.08
+
+characters:
+  hina:
+    gun: hina
+    bullet: hina_bullet
+    ammo-stacks: 6
+    passive: { type: damage, value: 0.08, cap: 0.24 }
+  nagisa:
+    gun: nagisa
+    bullet: nagisa_bullet
+    ammo-stacks: 6
+    passive: { type: vulnerability, value: 0.05, seconds: 5, max-stacks: 2 }
+  aris:
+    gun: aris
+    bullet: aris_bullet
+    ammo-stacks: 6
+    passive: { type: distance-damage, per-10-blocks: 0.02, cap: 0.10 }
+  mika:
+    gun: mika
+    bullet: mika_bullet
+    ammo-stacks: 6
+    passive: { type: kill-heal, value: 0.04, max-health: 2, cap-health: 4 }
+  yuuka:
+    gun: yuuka
+    bullet: yuuka_bullet
+    ammo-stacks: 6
+    passive: { type: damage-reduction, value: 0.08, armor: 2, cap: 0.16 }
+  shiroko:
+    gun: shiroko
+    bullet: shiroko_bullet
+    ammo-stacks: 6
+    passive: { type: damage, value: 0.08, cap: 0.24 }
+  serika:
+    gun: serika
+    bullet: serika_bullet
+    ammo-stacks: 6
+    passive: { type: distance-damage, per-10-blocks: 0.02, cap: 0.10 }
+  mutsuki:
+    gun: mutsuki
+    bullet: mutsuki_bullet
+    ammo-stacks: 6
+    passive: { type: vulnerability, value: 0.05, seconds: 5, max-stacks: 2 }
+  hoshino:
+    gun: hoshino
+    bullet: hoshino_bullet
+    ammo-stacks: 6
+    passive: { type: damage-reduction, value: 0.08, armor: 2, cap: 0.16 }
+  wakamo:
+    gun: wakamo
+    bullet: wakamo_bullet
+    ammo-stacks: 6
+    passive: { type: damage, value: 0.09, cap: 0.27 }
+  cherino:
+    gun: cherino
+    bullet: cherino_bullet
+    ammo-stacks: 6
+    passive: { type: damage, value: 0.06, cap: 0.18 }
+  shun:
+    gun: shun
+    bullet: shun_bullet
+    ammo-stacks: 6
+    passive: { type: damage-reduction, value: 0.06, armor: 1, cap: 0.16 }
+
+loadout:
+  # 至少下界合金；旧配置里的 DIAMOND/IRON 会自动升级为 NETHERITE
+  armor: NETHERITE
+  unbreakable: true
+  # 每件护甲的保护等级（4 = 保护 IV）
+  protection-level: 4
+  # 靴子额外附魔：摔落保护等级（0 = 关闭）
+  feather-falling-level: 4
+  food: COOKED_BEEF
+  food-amount: 16
+  golden-apples: 1
+  # 参与者默认药水效果；等级 1 = I，0 = 关闭。
+  # 离场时移除；入场前已有的同类效果会在离场时按剩余时间还原。
+  effects:
+    resistance-level: 2
+    regeneration-level: 1
+    absorption-level: 1
+    health-boost-level: 1
+  # 事件套装 PDC 标记（便于排查；不依赖它回收）
+  tag-event-items: true
+
+rewards:
+  xp-mode: levels          # levels | points
+  participation: { medals: 1, xp-levels: 1 }
+  personal:
+    1: { medals: 2, xp-levels: 3 }
+    2: { medals: 1, xp-levels: 2 }
+    3: { medals: 1, xp-levels: 1 }
+  team: { medals: 1, xp-levels: 1 }
+  weekly:
+    1: { medals: 3, xp-levels: 5 }
+    2: { medals: 2, xp-levels: 3 }
+    3: { medals: 1, xp-levels: 2 }
+  inbox:
+    auto-open: false
+    history-size: 20
+    keep-days: 30
+
+shop:
+  medal-item: NETHER_STAR
+  medal-name: "&6讨伐勋章"
+  weekly-reset: MONDAY
+  items:
+    golden_apple: { material: GOLDEN_APPLE, amount: 1, price: 2, weekly-limit: 8 }
+    diamond:      { material: DIAMOND, amount: 8, price: 3, weekly-limit: 4 }
+    emerald:      { material: EMERALD, amount: 8, price: 2, weekly-limit: 4 }
+    netherite:    { material: NETHERITE_INGOT, amount: 1, price: 8, weekly-limit: 2 }
+    shulker:      { material: SHULKER_SHELL, amount: 2, price: 6, weekly-limit: 2 }
+    totem:        { material: TOTEM_OF_UNDYING, amount: 1, price: 12, weekly-limit: 1 }
+    elytra:       { material: ELYTRA, amount: 1, price: 24, weekly-limit: 1 }
+    xp_bottle:    { material: EXPERIENCE_BOTTLE, amount: 16, price: 2, weekly-limit: 8 }
+    name_tag:     { material: NAME_TAG, amount: 4, price: 1, weekly-limit: 4 }
+
+weekly:
+  day: MONDAY
+  time: "00:05"
+  timezone: Asia/Shanghai
+  score:
+    share-weight: 100
+    time-bonus: 20
+
+integration:
+  # 参与者不能使用的命令前缀（PlayerCommandPreprocessEvent）
+  # 已按工作区里的 SimpleHomes / SimpleTpa 实际命令与别名对齐。
+  block-commands:
+    - home
+    - sethome
+    - delhome
+    - tpa
+    - tpahere
+    - tpaccept
+    - tpyes
+    - accept
+    - tpdeny
+    - tpno
+    - deny
+    - tpcancel
+    - back
+    - spawn
+    - warp
+    - wild
+    - rtp
+    - tpahereall
+    - tpauto
+    - tpaignore
+    - tpignore
+    - tpblock
+    - tpablock
+    - tpatoggle
+  protect-named-entities: true
+  guide-menu-button: false
+  # 入场重置 BlueArchiveSkills 的 EX 冷却
+  reset-skills: true
+  # 按角色切换 BlueArchiveHalo 光环（离场还原）
+  halo: true
+
+bosses:
+  wither:
+    name: "&5凋零 · 虚空之翼"
+    bar-color: PURPLE
+    # 用户要求：只能离地飞行五格
+    flight-height: 5
+    ability-cooldown: 10
+    skull-volley: 3
+    decay-radius: 8
+    minion: WITHER_SKELETON
+  ravager:
+    name: "&c劫掠兽 · 破城者"
+    bar-color: RED
+    ability-cooldown: 9
+    charge-speed: 1.15
+    stomp-radius: 4.5
+    minion: PILLAGER
+  warden:
+    name: "&3循声守卫 · 深渊回响"
+    bar-color: BLUE
+    ability-cooldown: 8
+    sonic-range: 20
+    sonic-damage: 14
+    darkness-radius: 12
+    minion: HUSK
+
+messages:
+  prefix: "&8[&6讨伐&8] &7"

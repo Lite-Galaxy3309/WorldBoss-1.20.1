@@ -1,0 +1,28 @@
+name: WorldBoss
+version: '${project.version}'
+main: com.minecraftwork.worldboss.WorldBossPlugin
+api-version: '1.20'
+authors: [MinecraftWork]
+description: World-event bosses (Wither / Ravager / Warden) with escrow inventory, character loadouts, reward inbox, medal shop and weekly leaderboard
+website: https://github.com/
+
+# All integrations are optional soft dependencies. WorldBoss works standalone
+# (it then simply hands out no guns and does not reset skill cooldowns).
+softdepend: [GunSystem, BlueArchiveSkills, BlueArchiveHalo, BlueArchiveHaloParticles, Guide, EntityCleaner, SimpleHomes, SimpleTpa, ProtocolLib]
+
+commands:
+  wb:
+    description: World boss command
+    usage: /wb <choose|confirm|leave|mail|history|shop|top|status|start|spawn|stop|roll|reload|restore|help>
+    aliases: [worldboss, boss]
+    permission: worldboss.use
+
+permissions:
+  worldboss.use:
+    description: Join events, choose characters, open mail/shop/history and leaderboard
+    default: true
+  worldboss.admin:
+    description: Spawn/stop/roll/reload/restore
+    default: op
+    children:
+      worldboss.use: true
